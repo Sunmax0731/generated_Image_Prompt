@@ -10,6 +10,8 @@ const {
   DEFAULT_EXCLUSIONS,
   createDefaultSession,
   normalizeSession,
+  detectImageMetadata,
+  buildReferenceImageSummary,
   buildPromptPack,
   assessReview,
   inferGeneratedViewAssignments,
@@ -21,6 +23,7 @@ const VIEW_ID = "generatedImagePromptWorkflow";
 const SESSION_DIR = ".tripo-image-prompt";
 const SESSION_FILE = "session.json";
 const PROMPT_PACK_FILE = "prompt-pack.md";
+const MAX_INLINE_IMAGE_BYTES = 25 * 1024 * 1024;
 
 function activate(context) {
   const store = new SessionStore(context);
@@ -395,8 +398,10 @@ function renderStudioHtml(webview, session, pack, mode, isTrusted) {
   const nonce = getNonce();
   const priorities = renderChoiceControls("priorities", DEFAULT_PRIORITIES, session.priorities);
   const exclusions = renderChoiceControls("exclusions", DEFAULT_EXCLUSIONS, session.exclusions);
-  const references = renderImageList(webview, session.referenceImages);
-  const generated = renderGeneratedViews(webview, session.generatedViews);
+  const referenceFacts = session.referenceImages.map(readImageFacts);
+  const referenceSummary = renderReferenceSummary(buildReferenceImageSummary(session, referenceFacts));
+  const references = renderImageList(session.referenceImages, referenceFacts);
+  const generated = renderGeneratedViews(session.generatedViews);
   const prompts = VIEW_KEYS.map((key) => {
     const spec = VIEW_SPECS[key];
     return `<section class="prompt-block"><h3>${escapeHtml(spec.japaneseLabel)} / ${escapeHtml(spec.label)}</h3><textarea readonly>${escapeHtml(pack.viewPrompts[key])}</textarea></section>`;
@@ -438,6 +443,12 @@ function renderStudioHtml(webview, session, pack, mode, isTrusted) {
     .thumbs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
     .thumb { border: 1px solid var(--vscode-panel-border); padding: 6px; min-height: 56px; overflow-wrap: anywhere; }
     .thumb img { max-width: 100%; max-height: 150px; display: block; margin-bottom: 6px; object-fit: contain; background: var(--vscode-editor-background); }
+    .thumb .meta { opacity: .72; font-size: 11px; margin-top: 4px; }
+    .image-summary { border: 1px solid var(--vscode-panel-border); padding: 8px; margin-bottom: 8px; background: var(--vscode-editor-background); }
+    .image-summary p { margin: 0 0 8px; line-height: 1.45; }
+    .image-summary dl { display: grid; grid-template-columns: minmax(78px, auto) 1fr; gap: 5px 8px; margin: 0; }
+    .image-summary dt { opacity: .78; font-weight: 600; }
+    .image-summary dd { margin: 0; line-height: 1.4; }
     .banner { border-left: 3px solid var(--vscode-notificationsWarningIcon-foreground); padding: 8px; background: var(--vscode-inputValidation-warningBackground); }
     ul { margin: 0; padding-left: 18px; }
     li { margin: 4px 0; }
@@ -463,6 +474,7 @@ function renderStudioHtml(webview, session, pack, mode, isTrusted) {
     <section class="grid">
       <div class="panel">
         <h2>参照画像</h2>
+        ${referenceSummary}
         ${references}
       </div>
       <div class="panel">
@@ -523,31 +535,117 @@ function renderChoiceControls(name, catalog, selectedIds) {
   }).join("");
 }
 
-function renderImageList(webview, files) {
+function renderImageList(files, facts = []) {
   if (!files.length) {
     return `<div class="thumb">未登録</div>`;
   }
-  return `<div class="thumbs">${files.map((filePath) => renderThumb(webview, filePath, path.basename(filePath))).join("")}</div>`;
+  const factsByPath = new Map(facts.map((fact) => [fact.path, fact]));
+  return `<div class="thumbs">${files.map((filePath) => renderThumb(filePath, path.basename(filePath), factsByPath.get(filePath))).join("")}</div>`;
 }
 
-function renderGeneratedViews(webview, generatedViews) {
+function renderGeneratedViews(generatedViews) {
   return `<div class="thumbs">${VIEW_KEYS.map((key) => {
     const filePath = generatedViews[key];
     const label = `${VIEW_SPECS[key].japaneseLabel} / ${VIEW_SPECS[key].label}`;
-    return renderThumb(webview, filePath, label);
+    return renderThumb(filePath, label);
   }).join("")}</div>`;
 }
 
-function renderThumb(webview, filePath, label) {
+function renderReferenceSummary(summary) {
+  const features = summary.features
+    .map((item) => `<dt>${escapeHtml(item.label)}</dt><dd>${escapeHtml(item.detail)}</dd>`)
+    .join("");
+  return `<div class="image-summary"><p>${escapeHtml(summary.summary)}</p><dl>${features}</dl></div>`;
+}
+
+function renderThumb(filePath, label, fact = null) {
   if (!filePath) {
     return `<div class="thumb"><strong>${escapeHtml(label)}</strong><div>未登録</div></div>`;
   }
-  const exists = fs.existsSync(filePath);
-  const image = exists
-    ? `<img src="${escapeAttribute(webview.asWebviewUri(vscode.Uri.file(filePath)).toString())}" alt="${escapeAttribute(label)}">`
+  const imageFact = fact || readImageFacts(filePath);
+  const image = imageFact.previewSrc
+    ? `<img src="${escapeAttribute(imageFact.previewSrc)}" alt="${escapeAttribute(label)}">`
     : "";
-  const status = exists ? path.basename(filePath) : `${path.basename(filePath)} (missing)`;
-  return `<div class="thumb">${image}<strong>${escapeHtml(label)}</strong><div>${escapeHtml(status)}</div></div>`;
+  return `<div class="thumb">${image}<strong>${escapeHtml(label)}</strong><div>${escapeHtml(formatImageStatus(imageFact, filePath))}</div>${renderImageMeta(imageFact)}</div>`;
+}
+
+function readImageFacts(filePath) {
+  const base = {
+    path: filePath,
+    exists: false,
+    readable: false,
+    format: "",
+    mime: "",
+    width: 0,
+    height: 0,
+    sizeBytes: 0,
+    error: "",
+    previewSrc: ""
+  };
+
+  if (!filePath) {
+    return base;
+  }
+
+  try {
+    const stat = fs.statSync(filePath);
+    if (!stat.isFile()) {
+      return { ...base, exists: true, error: "not a file" };
+    }
+    const buffer = fs.readFileSync(filePath);
+    const metadata = detectImageMetadata(buffer, filePath);
+    const previewSrc = metadata.mime && stat.size <= MAX_INLINE_IMAGE_BYTES
+      ? `data:${metadata.mime};base64,${buffer.toString("base64")}`
+      : "";
+    return {
+      ...base,
+      ...metadata,
+      exists: true,
+      readable: true,
+      sizeBytes: stat.size,
+      previewSrc,
+      error: previewSrc ? "" : "preview unavailable"
+    };
+  } catch (error) {
+    return {
+      ...base,
+      error: error && error.message ? error.message : String(error)
+    };
+  }
+}
+
+function formatImageStatus(imageFact, filePath) {
+  const name = path.basename(filePath);
+  if (!imageFact.exists) {
+    return `${name} (missing)`;
+  }
+  if (!imageFact.readable) {
+    return `${name} (unreadable)`;
+  }
+  return name;
+}
+
+function renderImageMeta(imageFact) {
+  if (!imageFact.exists || !imageFact.readable) {
+    return imageFact.error ? `<div class="meta">${escapeHtml(imageFact.error)}</div>` : "";
+  }
+  const parts = [
+    imageFact.format,
+    imageFact.width && imageFact.height ? `${imageFact.width}x${imageFact.height}px` : "",
+    imageFact.sizeBytes ? formatBytes(imageFact.sizeBytes) : "",
+    imageFact.previewSrc ? "" : "preview unavailable"
+  ].filter(Boolean);
+  return parts.length ? `<div class="meta">${escapeHtml(parts.join(" / "))}</div>` : "";
+}
+
+function formatBytes(value) {
+  if (value >= 1024 * 1024) {
+    return `${(value / (1024 * 1024)).toFixed(1)} MB`;
+  }
+  if (value >= 1024) {
+    return `${Math.round(value / 1024)} KB`;
+  }
+  return `${value} B`;
 }
 
 function escapeHtml(value) {
@@ -578,4 +676,3 @@ module.exports = {
   SessionStore,
   WorkflowTreeProvider
 };
-

@@ -18,11 +18,18 @@
   ],
   "issueBacklog": "Issues/README.md",
   "completedIssues": [
-    "Issues/0004-image2-0-vs-code-codex.md"
+    "Issues/0004-image2-0-vs-code-codex.md",
+    "Issues/0005-issue-001-close.md",
+    "Issues/0006-issue.md",
+    "Issues/0007-issue.md",
+    "Issues/001-openai-api-direct-generation.md",
+    "Issues/002-reference-image-vision-extraction.md"
+  ],
+  "closedScopeDecisions": [
+    "Issues/001-openai-api-direct-generation.md",
+    "Issues/002-reference-image-vision-extraction.md"
   ],
   "blockedFollowUps": [
-    "Issues/001-openai-api-direct-generation.md",
-    "Issues/002-reference-image-vision-extraction.md",
     "Issues/003-vsix-marketplace-github-release.md"
   ]
 }

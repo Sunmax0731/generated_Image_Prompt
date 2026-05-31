@@ -11,14 +11,14 @@
 
 ## 継続候補
 
-- [ ] [P3][Issue-001](Issues/001-openai-api-direct-generation.md) Image2.0やResponses APIを直接呼び出す場合は、APIキー保管、課金、送信画像の同意、ログ抑制を追加設計する。
-  - Status: blocked
-  - Blocked: closed alpha は外部 API 直接呼び出しを範囲外にしており、APIキー保管、課金確認、送信画像同意、ログ抑制の承認済み設計がない。
-  - Next: closed alpha 手動確認後、Issue-001 の受け入れ条件に沿って設計レビューと実装可否判断を行う。
-- [ ] [P3][Issue-002](Issues/002-reference-image-vision-extraction.md) 画像認識で参照画像の要素抽出を自動化する場合は、モデル選定と評価データを追加する。
-  - Status: blocked
-  - Blocked: closed alpha は参照画像の自動認識を範囲外にしており、モデル候補、評価データ、誤抽出時の人手修正フローが未承認。
-  - Next: 代表キャラクター画像の評価セットを定義し、Issue-002 の基準でモデル選定と評価計画を作る。
+- [x] [P3][Issue-001](Issues/001-openai-api-direct-generation.md) Image2.0やResponses APIを直接呼び出す場合は、APIキー保管、課金、送信画像の同意、ログ抑制を追加設計する。
+  - Status: done
+  - Closed: 利用者の VS Code Codex 環境または Image2.0 側への handoff を正式前提とし、拡張から API を直接呼ばないため追加対応不要と判断した。
+  - Evidence: [Issue-001のClose判断](Issues/0005-issue-001-close.md) で README、仕様、設計、実装契約、契約テストを確認した。
+- [x] [P3][Issue-002](Issues/002-reference-image-vision-extraction.md) 画像認識で参照画像の要素抽出を自動化する場合は、モデル選定と評価データを追加する。
+  - Status: done
+  - Closed: 参照画像の自動認識は現行範囲に含めず、ユーザー指示、重視要素、禁止事項、人手レビューで補えるため追加対応不要と判断した。
+  - Evidence: [Issue-001のClose判断](Issues/0005-issue-001-close.md) で Issue-002 の残作業なしを確認した。
 - [ ] [P3][Issue-003](Issues/003-vsix-marketplace-github-release.md) VSIX署名、Marketplace公開、GitHub Release作成はclosed alphaの手動確認後に実施する。
   - Status: blocked
   - Blocked: Extension Development Host、実 Image2.0 生成、VSIX インストールの手動確認が未完了で、公開資格情報と署名手順も未確認。
@@ -28,3 +28,12 @@
 - [x] [P2] [Phase:02-specification] Image2.0をVS Code Codex環境で実行する [Issue](Issues/0004-image2-0-vs-code-codex.md) [QCDS:Cost,Satisfaction]
   - Status: done
   - Evidence: README、requirements、specification、architecture、QCDS、package-contract test で API 直呼びなしの Codex handoff 前提を同期した。
+- [x] [P2] [Phase:02-specification] Issue-001のClose判断 [Issue](Issues/0005-issue-001-close.md) [QCDS:Quality,Cost,Delivery]
+  - Status: done
+  - Evidence: Issue-001 と Issue-002 を API/画像認識なしの利用者環境 handoff 前提で close し、TODO、Issues、docs、QCDS/release 証跡、契約テストを同期した。
+- [x] [P2] [Phase:03-design] 参照画像をダッシュボードに表示 [Issue](Issues/0006-issue.md) [QCDS:Quality,Satisfaction]
+  - Status: done
+  - Evidence: Prompt Studio の参照画像を data URI プレビューに変更し、ワークスペース外画像、既存セッション復元、missing/unreadable 代替表示を `extension.js` と `tests/workflow.test.cjs` で確認した。
+- [x] [P2] [Phase:03-design] 画像特徴概要のテキスト表示 [Issue](Issues/0007-issue.md) [QCDS:Quality,Satisfaction]
+  - Status: done
+  - Evidence: 参照画像の件数、形式、寸法、構図、読み込み状態、ユーザー指示に基づく安全な特徴概要を `src/workflow.cjs` に追加し、自動画像認識を再導入しない形で Prompt Studio に表示した。

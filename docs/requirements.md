@@ -22,6 +22,8 @@ Tripo3D の4画像入力に合わせて、キャラクターの前面、背面�
 8. 外部で生成した4画像を読み込める。
 9. 4画像のレビュー項目を表示できる。
 10. セッションをワークスペースに保存できる。
+11. 登録済み参照画像を Prompt Studio 上でプレビューできる。
+12. 参照画像の件数、形式、寸法、構図、読み込み状態、指示欄に基づく特徴概要を表示できる。
 
 ## 非機能要件
 
@@ -33,13 +35,13 @@ Tripo3D の4画像入力に合わせて、キャラクターの前面、背面�
 
 ## 範囲外
 
-- Image2.0 や OpenAI API への直接送信。後続候補は [Issue-001](../Issues/001-openai-api-direct-generation.md) で blocked として管理する。
-- 参照画像の自動画像認識。後続候補は [Issue-002](../Issues/002-reference-image-vision-extraction.md) で blocked として管理する。
+- Image2.0 や OpenAI API への直接送信。[Issue-001](../Issues/001-openai-api-direct-generation.md) で利用者環境への handoff 前提として close 済み。
+- 参照画像の自動画像認識。[Issue-002](../Issues/002-reference-image-vision-extraction.md) で手入力、選択項目、人手レビューで補う前提として close 済み。Prompt Studio の特徴概要は画像認識ではなく、ローカルメタデータとユーザー指示に基づく安全な表示に限定する。
 - Marketplace 公開、VSIX 署名、GitHub Release 作成。後続候補は [Issue-003](../Issues/003-vsix-marketplace-github-release.md) で blocked として管理する。
 
 ## 後続ゲート
 
-closed alpha の完了条件は prompt pack 作成、コピー、保存、レビュー支援に限定する。外部 API 送信、画像認識、公開作業は `TODO.md` と `Issues/` の blocked follow-up を更新してから prerelease 対象に昇格する。
+closed alpha の完了条件は prompt pack 作成、コピー、保存、レビュー支援に限定する。外部 API 送信と画像認識は現行範囲から外して close 済みであり、再提案する場合は新しい承認済み Issue で仕様、同意、ログ抑制、評価データを定義する。公開作業は `TODO.md` と `Issues/` の Issue-003 を更新してから prerelease 対象に昇格する。
 
 ## Image2.0 実行前提
 

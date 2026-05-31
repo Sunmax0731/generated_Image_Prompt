@@ -21,7 +21,11 @@
 
 ## Git と検証
 
-- 作業ブランチは `codex/<task-summary>` を1本だけ使う。
+- 作業ブランチは同時に1本だけ存在・使用し、名前は `codex/<issue-or-task-summary>` とする。
+- TODO / Issue を1件完了したら、検証と証跡同期を終えて commit し、統合先ブランチへ merge する。
+- merge 後に作業ブランチを削除または次タスク名へリネームしてから、次の TODO / Issue に進む。
+- 複数 TODO / Issue を処理する場合も、実装単位を混ぜず、完了可能な単位ごとに commit と merge を分ける。
+- 既存の作業ブランチに未コミット変更がある場合は、次の TODO / Issue に入る前に現在の変更を完了、分割、または退避する。
 - 完了前に `npm test` を実行する。
 - `npm test` 後に `git status --short --branch` を確認する。
 - `docs/qcds-strict-metrics.json` の QCDS 値は `S+ / S- / A+ / A- / B+ / B- / C+ / C- / D+ / D-` の完全一致だけを使う。

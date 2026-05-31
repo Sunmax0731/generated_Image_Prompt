@@ -33,4 +33,4 @@ closed alpha の Image2.0 実行方式は、拡張が prompt pack を作り、�
 
 ## Notes
 
-- Issue-001 は、将来 API 直接呼び出しを別機能として追加する場合の blocked follow-up として残す。
+- Issue-001 は、API 直接呼び出しを現行範囲に含めない close 判断として完了した。将来直接生成を追加する場合は新しい承認済み Issue を作る。

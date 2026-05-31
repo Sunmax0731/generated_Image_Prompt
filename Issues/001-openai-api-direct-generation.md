@@ -1,39 +1,42 @@
 # Issue-001: Image2.0 / Responses API direct generation design
 
 - Priority: P3
-- Status: blocked
+- Status: done
 - Phase: 02-specification
 - Source: [TODO.md](../TODO.md)
 - Created: 2026-05-31
 
 ## Summary
 
-Image2.0 や Responses API を拡張から直接呼び出す場合の追加設計を行う。closed alpha では prompt pack の作成とコピーに限定し、外部 API 送信は実装しない。
+Image2.0 や Responses API を拡張から直接呼び出す場合の追加設計を行う候補だった。Close判断により、現行範囲では prompt pack の作成とコピーに限定し、外部 API 送信は実装しない方針を確定した。
 
-## Blocked Reason
+## Close Decision
 
-closed alpha は外部 API 直接呼び出しを範囲外にしている。APIキー保管、課金確認、送信画像の明示同意、ログ抑制、失敗時の再送制御、生成物保存範囲について承認済み設計がない。
+拡張は利用者の VS Code Codex 環境または Image2.0 側への handoff を行うだけで、OpenAI API / Responses API / Image2.0 API を直接呼び出さない。したがって APIキー保管、API課金確認、参照画像送信同意、API応答ログ抑制、retry / rate limit / 二重課金制御は現行拡張の追加対応対象外である。
 
-## Next Action
-
-closed alpha の手動確認後、直接生成を prerelease 以降の対象にするか判断する。対象にする場合は、下記の受け入れ条件を満たす仕様とテストを先に追加する。
+将来、拡張内の直接生成を新機能として承認する場合は、この Issue を再利用せず、新しい Issue で要件、リスク、同意 UI、SecretStorage、ログ抑制、Restricted Mode 条件、課金失敗時の扱いを定義してから実装する。
 
 ## Acceptance Criteria
 
-- [ ] APIキー保管方式を VS Code SecretStorage などの workspace 外 secret に限定する。
-- [ ] 送信前に課金が発生する操作であることを UI 上で明示し、ユーザー確認なしに送信しない。
-- [ ] 参照画像を外部 API へ送信する前に、画像ごとの同意と送信対象一覧を表示する。
-- [ ] prompt、画像パス、API応答本文を extension host の通常ログへ出さない。
-- [ ] 失敗時の retry、キャンセル、rate limit、課金二重発生の扱いを仕様化する。
-- [ ] Restricted Mode では APIキー登録、参照画像送信、生成結果保存を実行しない。
-- [ ] 直接 API 呼び出しなしの既存 handoff フローを維持する。
+- [x] README、requirements、specification、architecture が API 直呼びなしの handoff 前提で一致している。
+- [x] `src/workflow.cjs` は prompt pack 生成とレビュー支援だけを扱い、外部 API 呼び出しを持たない。
+- [x] `extension.js` は VS Code UI、セッション保存、コピー、生成済み画像の読み戻しに限定され、APIキー入力や API client を持たない。
+- [x] package configuration に APIキー設定を追加していない。
+- [x] OpenAI SDK、Responses API、Images API、`fetch` による直接生成呼び出しがないことを契約テストで検証している。
+- [x] 現行範囲では APIキー保管、課金確認、送信画像同意、API応答ログ抑制の追加実装が不要であると判断した。
 
 ## Closed Alpha Checks
 
 - [x] README は OpenAI API や ChatGPT へ直接画像生成リクエストを送らないことを明記している。
 - [x] `src/workflow.cjs` は prompt pack 生成だけを担当し、外部 API 呼び出しを持たない。
 - [x] `extension.js` は参照画像登録、prompt pack 保存、コピー、レビューに限定されている。
-- [x] QCDS known limits に直接生成未実装を残す。
+- [x] QCDS known limits に直接生成を現行範囲外とする close 判断を残す。
+
+## Evidence
+
+- [Issues/0005-issue-001-close.md](0005-issue-001-close.md): Issue-001 の close 判断。
+- [Issues/0004-image2-0-vs-code-codex.md](0004-image2-0-vs-code-codex.md): Image2.0 実行方式を Codex / Image2.0 側 handoff として整理済み。
+- [tests/package-contract.test.cjs](../tests/package-contract.test.cjs): 直接 API 呼び出しなしの契約を検証。
 
 ## Codex Sessions
 

@@ -3,6 +3,12 @@
 const path = require("node:path");
 
 const VIEW_KEYS = ["front", "back", "left", "right"];
+const IMAGE_FORMATS = {
+  ".png": { format: "PNG", mime: "image/png" },
+  ".jpg": { format: "JPEG", mime: "image/jpeg" },
+  ".jpeg": { format: "JPEG", mime: "image/jpeg" },
+  ".webp": { format: "WebP", mime: "image/webp" }
+};
 
 const VIEW_SPECS = {
   front: {
@@ -203,10 +209,11 @@ function buildPromptPack(input = {}, options = {}) {
   const session = normalizeSession(input);
   const createdAt = options.now || new Date().toISOString();
   const sharedPrompt = buildSharedPrompt(session);
+  const singleViewPrompt = buildSingleViewPromptContext(session);
   const viewPrompts = {};
 
   for (const key of VIEW_KEYS) {
-    viewPrompts[key] = buildViewPrompt(key, session, sharedPrompt);
+    viewPrompts[key] = buildViewPrompt(key, singleViewPrompt);
   }
 
   const warnings = [];
@@ -231,6 +238,272 @@ function buildPromptPack(input = {}, options = {}) {
   };
 }
 
+function detectImageMetadata(buffer, filePath = "") {
+  const fallback = imageFormatFromPath(filePath);
+  if (!Buffer.isBuffer(buffer) || buffer.length < 12) {
+    return fallback;
+  }
+
+  const png = readPngMetadata(buffer);
+  if (png) {
+    return { ...fallback, ...png };
+  }
+
+  const jpeg = readJpegMetadata(buffer);
+  if (jpeg) {
+    return { ...fallback, ...jpeg };
+  }
+
+  const webp = readWebpMetadata(buffer);
+  if (webp) {
+    return { ...fallback, ...webp };
+  }
+
+  return fallback;
+}
+
+function imageFormatFromPath(filePath) {
+  const format = IMAGE_FORMATS[path.extname(toStringOrEmpty(filePath)).toLowerCase()];
+  return format ? { ...format, width: 0, height: 0 } : { format: "", mime: "", width: 0, height: 0 };
+}
+
+function readPngMetadata(buffer) {
+  const signature = "89504e470d0a1a0a";
+  if (buffer.length < 24 || buffer.subarray(0, 8).toString("hex") !== signature) {
+    return null;
+  }
+  return {
+    format: "PNG",
+    mime: "image/png",
+    width: buffer.readUInt32BE(16),
+    height: buffer.readUInt32BE(20)
+  };
+}
+
+function readJpegMetadata(buffer) {
+  if (buffer.length < 4 || buffer[0] !== 0xff || buffer[1] !== 0xd8) {
+    return null;
+  }
+
+  let offset = 2;
+  while (offset + 4 < buffer.length) {
+    while (offset < buffer.length && buffer[offset] === 0xff) {
+      offset += 1;
+    }
+    const marker = buffer[offset];
+    offset += 1;
+    if (marker === 0xda || marker === 0xd9) {
+      break;
+    }
+    if (offset + 2 > buffer.length) {
+      break;
+    }
+    const segmentLength = buffer.readUInt16BE(offset);
+    if (segmentLength < 2 || offset + segmentLength > buffer.length) {
+      break;
+    }
+    if (isJpegStartOfFrame(marker) && offset + 7 <= buffer.length) {
+      return {
+        format: "JPEG",
+        mime: "image/jpeg",
+        width: buffer.readUInt16BE(offset + 5),
+        height: buffer.readUInt16BE(offset + 3)
+      };
+    }
+    offset += segmentLength;
+  }
+
+  return { format: "JPEG", mime: "image/jpeg", width: 0, height: 0 };
+}
+
+function isJpegStartOfFrame(marker) {
+  return (
+    marker >= 0xc0 &&
+    marker <= 0xcf &&
+    ![0xc4, 0xc8, 0xcc].includes(marker)
+  );
+}
+
+function readWebpMetadata(buffer) {
+  if (buffer.length < 30 || buffer.subarray(0, 4).toString("ascii") !== "RIFF" || buffer.subarray(8, 12).toString("ascii") !== "WEBP") {
+    return null;
+  }
+
+  let offset = 12;
+  while (offset + 8 <= buffer.length) {
+    const chunkType = buffer.subarray(offset, offset + 4).toString("ascii");
+    const chunkLength = buffer.readUInt32LE(offset + 4);
+    const dataOffset = offset + 8;
+    if (dataOffset + chunkLength > buffer.length) {
+      break;
+    }
+
+    if (chunkType === "VP8X" && chunkLength >= 10) {
+      return {
+        format: "WebP",
+        mime: "image/webp",
+        width: 1 + readUInt24LE(buffer, dataOffset + 4),
+        height: 1 + readUInt24LE(buffer, dataOffset + 7)
+      };
+    }
+
+    if (chunkType === "VP8 " && chunkLength >= 10 && dataOffset + 10 <= buffer.length) {
+      return {
+        format: "WebP",
+        mime: "image/webp",
+        width: buffer.readUInt16LE(dataOffset + 6) & 0x3fff,
+        height: buffer.readUInt16LE(dataOffset + 8) & 0x3fff
+      };
+    }
+
+    if (chunkType === "VP8L" && chunkLength >= 5 && buffer[dataOffset] === 0x2f) {
+      const b0 = buffer[dataOffset + 1];
+      const b1 = buffer[dataOffset + 2];
+      const b2 = buffer[dataOffset + 3];
+      const b3 = buffer[dataOffset + 4];
+      return {
+        format: "WebP",
+        mime: "image/webp",
+        width: 1 + b0 + ((b1 & 0x3f) << 8),
+        height: 1 + ((b1 & 0xc0) >> 6) + (b2 << 2) + ((b3 & 0x0f) << 10)
+      };
+    }
+
+    offset = dataOffset + chunkLength + (chunkLength % 2);
+  }
+
+  return { format: "WebP", mime: "image/webp", width: 0, height: 0 };
+}
+
+function readUInt24LE(buffer, offset) {
+  return buffer[offset] + (buffer[offset + 1] << 8) + (buffer[offset + 2] << 16);
+}
+
+function buildReferenceImageSummary(input = {}, imageFacts = []) {
+  const session = normalizeSession(input);
+  const factsByPath = new Map(imageFacts.map((fact) => [toStringOrEmpty(fact.path), normalizeImageFact(fact)]));
+  const images = session.referenceImages.map((filePath) => normalizeImageFact({
+    path: filePath,
+    ...factsByPath.get(filePath)
+  }));
+
+  if (images.length === 0) {
+    return {
+      hasImages: false,
+      summary: "参照画像は未登録です。",
+      features: [
+        { label: "主要な被写体", detail: "画像を読み込むまで表示しません。" },
+        { label: "概要", detail: "誤った特徴を出さないため、未読み込み時は空の状態を維持します。" }
+      ]
+    };
+  }
+
+  const readable = images.filter((image) => image.exists && image.readable);
+  const missingCount = images.length - readable.length;
+  const formats = uniqueNonEmpty(readable.map((image) => image.format));
+  const dimensions = uniqueNonEmpty(readable.map(formatDimensions));
+  const aspectText = uniqueNonEmpty(readable.map(describeAspect));
+  const instruction = truncateText(session.instructions, 88);
+  const hasColorPriority = session.priorities.includes("color-palette");
+
+  return {
+    hasImages: true,
+    summary: [
+      `${images.length}件の参照画像をキャラクター4面化の視覚的根拠として扱います。`,
+      readable.length ? `${formatList(formats) || "画像"} ${formatList(dimensions) || "寸法未取得"}。` : "",
+      missingCount ? `${missingCount}件は存在しないか読み込めません。` : ""
+    ].filter(Boolean).join(" "),
+    features: [
+      {
+        label: "主要な被写体",
+        detail: "Tripo3D向け4面画像に変換する対象キャラクター。固有の顔、衣装、装備は画像プレビューと指示欄で確認します。"
+      },
+      {
+        label: "雰囲気",
+        detail: instruction
+          ? `指示欄の内容を反映: ${instruction}`
+          : "指示欄未入力。画像から読み取れる印象はユーザーが短く補足してください。"
+      },
+      {
+        label: "色",
+        detail: hasColorPriority
+          ? "Color palette が重視要素です。主要色、差し色、明度差を画像プレビューで確認し、prompt pack に維持指定を入れます。"
+          : "色維持を強める場合は Color palette を重視要素に追加してください。"
+      },
+      {
+        label: "構図",
+        detail: readable.length
+          ? `${formatList(aspectText) || "縦横比未取得"}。${formatList(dimensions) || "寸法未取得"}。`
+          : "読み込める画像がないため構図を表示できません。"
+      },
+      {
+        label: "読み込み状態",
+        detail: missingCount
+          ? `${readable.length}/${images.length}件を読み込み可能。存在しない画像は代替表示にします。`
+          : `${readable.length}/${images.length}件を読み込み可能。`
+      }
+    ]
+  };
+}
+
+function normalizeImageFact(input = {}) {
+  return {
+    path: toStringOrEmpty(input.path),
+    exists: Boolean(input.exists),
+    readable: Boolean(input.readable),
+    format: toStringOrEmpty(input.format),
+    mime: toStringOrEmpty(input.mime),
+    width: toPositiveInteger(input.width),
+    height: toPositiveInteger(input.height),
+    sizeBytes: toPositiveInteger(input.sizeBytes),
+    error: toStringOrEmpty(input.error)
+  };
+}
+
+function toPositiveInteger(value) {
+  return Number.isInteger(value) && value > 0 ? value : 0;
+}
+
+function formatDimensions(image) {
+  return image.width && image.height ? `${image.width}x${image.height}px` : "";
+}
+
+function describeAspect(image) {
+  if (!image.width || !image.height) {
+    return "";
+  }
+  const ratio = image.width / image.height;
+  if (ratio > 1.15) {
+    return "横長構図";
+  }
+  if (ratio < 0.87) {
+    return "縦長構図";
+  }
+  return "正方形に近い構図";
+}
+
+function uniqueNonEmpty(values) {
+  return Array.from(new Set(values.map(toStringOrEmpty).filter(Boolean)));
+}
+
+function formatList(values) {
+  if (!values.length) {
+    return "";
+  }
+  if (values.length <= 3) {
+    return values.join(", ");
+  }
+  return `${values.slice(0, 3).join(", ")} ほか`;
+}
+
+function truncateText(value, maxLength) {
+  const text = toStringOrEmpty(value).replace(/\s+/g, " ");
+  if (text.length <= maxLength) {
+    return text;
+  }
+  return `${text.slice(0, maxLength - 1)}...`;
+}
+
 function buildSharedPrompt(session) {
   const imageNames = session.referenceImages.map((item) => path.basename(item)).join(", ") || "provided reference image(s)";
   const priorities = selectedChoices(session.priorities, DEFAULT_PRIORITIES);
@@ -250,14 +523,33 @@ function buildSharedPrompt(session) {
   ].join("\n");
 }
 
-function buildViewPrompt(viewKey, session, sharedPrompt) {
+function buildSingleViewPromptContext(session) {
+  const imageNames = session.referenceImages.map((item) => path.basename(item)).join(", ") || "provided reference image(s)";
+  const priorities = selectedChoices(session.priorities, DEFAULT_PRIORITIES);
+  const exclusions = selectedChoices(session.exclusions, DEFAULT_EXCLUSIONS);
+  const instruction = session.instructions.trim() || "No additional user instruction was provided; rely on the visible reference image features.";
+
+  return [
+    "Create one isolated orthographic character model-sheet view for Tripo3D 3D generation.",
+    `Use ${imageNames} as the visual ground truth for the character.`,
+    `User instruction: ${instruction}`,
+    "Priority elements:",
+    ...priorities.map((item) => `- ${item.prompt}`),
+    "Default generation rules:",
+    ...DEFAULT_GENERATION_RULES.map((item) => `- ${item}`),
+    "Negative requirements:",
+    ...exclusions.map((item) => `- ${item.prompt}`)
+  ].join("\n");
+}
+
+function buildViewPrompt(viewKey, singleViewPrompt) {
   const spec = VIEW_SPECS[viewKey];
   if (!spec) {
     throw new Error(`Unknown view key: ${viewKey}`);
   }
   return [
     `Outcome: Generate the ${spec.label.toLowerCase()} view only for a Tripo3D character turnaround.`,
-    sharedPrompt,
+    singleViewPrompt,
     "View-specific requirement:",
     `- ${spec.camera}.`,
     `- ${spec.constraint}.`,
@@ -380,10 +672,11 @@ module.exports = {
   DEFAULT_GENERATION_RULES,
   createDefaultSession,
   normalizeSession,
+  detectImageMetadata,
+  buildReferenceImageSummary,
   buildPromptPack,
   buildViewPrompt,
   assessReview,
   inferGeneratedViewAssignments,
   formatPromptPackMarkdown
 };
-

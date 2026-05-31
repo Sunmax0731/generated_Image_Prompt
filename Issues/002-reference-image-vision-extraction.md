@@ -1,37 +1,40 @@
 # Issue-002: Reference image vision extraction
 
 - Priority: P3
-- Status: blocked
+- Status: done
 - Phase: 04-implementation
 - Source: [TODO.md](../TODO.md)
 - Created: 2026-05-31
 
 ## Summary
 
-参照画像から髪型、衣装、色、装備、体型などの要素抽出を自動化する場合のモデル選定と評価データを追加する。closed alpha ではユーザー指示と選択項目で補う。
+参照画像から髪型、衣装、色、装備、体型などの要素抽出を自動化する場合のモデル選定と評価データを追加する候補だった。Close判断により、現行範囲では自動認識を実装せず、ユーザー指示と選択項目で補う方針を確定した。
 
-## Blocked Reason
+## Close Decision
 
-参照画像の自動認識は MVP 範囲外であり、候補モデル、評価データ、誤抽出時の修正 UI、画像送信同意、推論コストの扱いが未承認。
+参照画像の自動認識は、現行拡張の成功条件である prompt pack 作成、コピー、生成済み4面画像の読み戻し、人手レビューに必須ではない。拡張は参照画像パス、ユーザー指示、重視要素、禁止事項をもとに prompt pack を作るため、モデル選定、評価データ、誤抽出修正 UI、画像送信同意、推論コストの追加対応は不要である。
 
-## Next Action
-
-代表キャラクター画像の小さな評価セットを作り、手入力の prompt pack と自動抽出案を比較する評価設計を先に作る。
+将来、自動要素抽出を新機能として承認する場合は、この Issue を再利用せず、新しい Issue で候補モデル、実行場所、評価データ、編集可能な抽出結果、外部送信同意、ログ抑制、Restricted Mode 条件を定義してから実装する。
 
 ## Acceptance Criteria
 
-- [ ] 候補モデル、実行場所、入力画像サイズ、コスト、ライセンス、データ保持条件を比較する。
-- [ ] 少なくとも前面主体、背面あり、左右差あり、小物あり、複雑衣装ありの評価データを定義する。
-- [ ] 抽出対象を silhouette、face-and-head、costume、color-palette、materials、signature-accessories に対応付ける。
-- [ ] 誤抽出をユーザーが編集または破棄できる UI と保存形式を仕様化する。
-- [ ] 参照画像を外部モデルへ送る場合は Issue-001 の同意、ログ抑制、Restricted Mode 条件を満たす。
-- [ ] 自動抽出なしでも既存 prompt pack 生成が同じ品質で使える。
+- [x] README、requirements、specification、architecture が自動画像認識なしの手入力 / 選択式 workflow として一致している。
+- [x] `src/workflow.cjs` は参照画像パスとユーザー指示から prompt pack を作り、画像認識モデル呼び出しを持たない。
+- [x] 既定の重視要素と禁止事項が、自動抽出なしでも prompt pack 作成を支える。
+- [x] レビューは自動採点ではなく人手チェックリストとして定義されている。
+- [x] 現行範囲ではモデル選定、評価データ、誤抽出修正 UI、外部送信同意、推論コストの追加実装が不要であると判断した。
 
 ## Closed Alpha Checks
 
 - [x] 仕様はレビューを自動採点ではなく人手チェックリストとして定義している。
 - [x] 既定の重視要素と禁止事項で画像認識なしの prompt pack 作成を支える。
-- [x] QCDS known limits に画像認識未実装を残す。
+- [x] QCDS known limits に画像認識を現行範囲外とする close 判断を残す。
+
+## Evidence
+
+- [Issues/0005-issue-001-close.md](0005-issue-001-close.md): Issue-002 の close 判断。
+- [docs/specification.md](../docs/specification.md): Prompt Studio、既定の重視要素、禁止事項、人手レビューを定義。
+- [src/workflow.cjs](../src/workflow.cjs): 画像認識モデルなしで prompt pack と review checklist を生成。
 
 ## Codex Sessions
 
