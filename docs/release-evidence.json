@@ -1,0 +1,20 @@
+{
+  "release": "v0.1.0-alpha.0",
+  "createdAt": "2026-05-31",
+  "status": "closed-alpha-ready",
+  "automatedChecks": [
+    "node --test tests/*.test.cjs",
+    "node --check extension.js",
+    "node tools/mojibake-check.cjs",
+    "node tools/platform-runtime-gate.cjs",
+    "node tools/qcds-evaluate.cjs",
+    "powershell -NoProfile -ExecutionPolicy Bypass -File tools/package-docs.ps1",
+    "node tools/closed-alpha-guard.cjs"
+  ],
+  "manualChecksRemaining": [
+    "Extension Development Host representative scenario",
+    "Image2.0 actual generation and review",
+    "VSIX packaging and install"
+  ]
+}
+

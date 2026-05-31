@@ -1,0 +1,62 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+
+const root = path.resolve(__dirname, "..");
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const extensionSource = fs.readFileSync(path.join(root, "extension.js"), "utf8");
+
+test("package contributes required command palette commands", () => {
+  const commands = new Set(pkg.contributes.commands.map((item) => item.command));
+  for (const command of [
+    "generated-image-prompt.openStudio",
+    "generated-image-prompt.importReferenceImages",
+    "generated-image-prompt.generatePromptPack",
+    "generated-image-prompt.copyPromptPack",
+    "generated-image-prompt.importGeneratedViews",
+    "generated-image-prompt.openReview",
+    "generated-image-prompt.exportSession"
+  ]) {
+    assert.ok(commands.has(command), command);
+    assert.ok(pkg.activationEvents.includes(`onCommand:${command}`), command);
+    assert.match(extensionSource, new RegExp(command.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  }
+});
+
+test("package contributes activity bar tree view", () => {
+  assert.equal(pkg.contributes.viewsContainers.activitybar[0].id, "generated-image-prompt");
+  assert.equal(pkg.contributes.views["generated-image-prompt"][0].id, "generatedImagePromptWorkflow");
+  assert.ok(pkg.activationEvents.includes("onView:generatedImagePromptWorkflow"));
+  assert.match(extensionSource, /registerTreeDataProvider\(VIEW_ID/);
+});
+
+test("workspace trust is limited and enforced in extension source", () => {
+  assert.equal(pkg.capabilities.untrustedWorkspaces.supported, "limited");
+  assert.match(extensionSource, /workspace\.isTrusted/);
+  assert.match(extensionSource, /onDidGrantWorkspaceTrust/);
+});
+
+test("webview contract is present", () => {
+  assert.match(extensionSource, /createWebviewPanel/);
+  assert.match(extensionSource, /onDidReceiveMessage/);
+  assert.match(extensionSource, /Content-Security-Policy/);
+});
+
+test("repository docs are present", () => {
+  for (const relativePath of [
+    "README.md",
+    "AGENTS.md",
+    "SKILL.md",
+    "TODO.md",
+    "docs/requirements.md",
+    "docs/specification.md",
+    "docs/architecture.md",
+    "docs/manual-test.md"
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, relativePath)), relativePath);
+  }
+});
+

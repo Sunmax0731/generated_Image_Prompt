@@ -1,0 +1,30 @@
+{
+  "referenceImages": [
+    "D:\\AI\\VSCodeExtension\\generated_Image_Prompt\\samples\\character-reference.png"
+  ],
+  "generatedViews": {
+    "front": "front.png",
+    "back": "back.png",
+    "left": "left.png",
+    "right": "right.png"
+  },
+  "instructions": "小柄なファンタジー魔法使い。大きな帽子、青いローブ、金色の留め具、白い手袋、黒いブーツを維持する。",
+  "priorities": [
+    "silhouette",
+    "face-and-head",
+    "costume",
+    "color-palette"
+  ],
+  "exclusions": [
+    "background",
+    "text-or-watermark",
+    "dramatic-lighting",
+    "cast-shadow",
+    "perspective-distortion",
+    "cropped-body",
+    "pose-variation-between-views",
+    "extra-limbs-or-props",
+    "inconsistent-scale"
+  ]
+}
+

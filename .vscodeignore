@@ -1,0 +1,10 @@
+.git/**
+.tripo-image-prompt/**
+dist/**
+docs/**
+samples/**
+tests/**
+tools/**
+TODO.md
+*.log
+
