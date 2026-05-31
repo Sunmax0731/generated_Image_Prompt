@@ -1,0 +1,162 @@
+{
+  "generatedAt": "2026-05-31T10:18:54.442Z",
+  "target": "VS Code extension platform runtime gate",
+  "passed": true,
+  "checks": [
+    {
+      "id": "command:generated-image-prompt.openStudio",
+      "passed": true,
+      "detail": "Command Palette contribution exists."
+    },
+    {
+      "id": "activation:generated-image-prompt.openStudio",
+      "passed": true,
+      "detail": "Command activation event exists."
+    },
+    {
+      "id": "registration:generated-image-prompt.openStudio",
+      "passed": true,
+      "detail": "Command is registered or invoked in extension source."
+    },
+    {
+      "id": "command:generated-image-prompt.importReferenceImages",
+      "passed": true,
+      "detail": "Command Palette contribution exists."
+    },
+    {
+      "id": "activation:generated-image-prompt.importReferenceImages",
+      "passed": true,
+      "detail": "Command activation event exists."
+    },
+    {
+      "id": "registration:generated-image-prompt.importReferenceImages",
+      "passed": true,
+      "detail": "Command is registered or invoked in extension source."
+    },
+    {
+      "id": "command:generated-image-prompt.generatePromptPack",
+      "passed": true,
+      "detail": "Command Palette contribution exists."
+    },
+    {
+      "id": "activation:generated-image-prompt.generatePromptPack",
+      "passed": true,
+      "detail": "Command activation event exists."
+    },
+    {
+      "id": "registration:generated-image-prompt.generatePromptPack",
+      "passed": true,
+      "detail": "Command is registered or invoked in extension source."
+    },
+    {
+      "id": "command:generated-image-prompt.copyPromptPack",
+      "passed": true,
+      "detail": "Command Palette contribution exists."
+    },
+    {
+      "id": "activation:generated-image-prompt.copyPromptPack",
+      "passed": true,
+      "detail": "Command activation event exists."
+    },
+    {
+      "id": "registration:generated-image-prompt.copyPromptPack",
+      "passed": true,
+      "detail": "Command is registered or invoked in extension source."
+    },
+    {
+      "id": "command:generated-image-prompt.importGeneratedViews",
+      "passed": true,
+      "detail": "Command Palette contribution exists."
+    },
+    {
+      "id": "activation:generated-image-prompt.importGeneratedViews",
+      "passed": true,
+      "detail": "Command activation event exists."
+    },
+    {
+      "id": "registration:generated-image-prompt.importGeneratedViews",
+      "passed": true,
+      "detail": "Command is registered or invoked in extension source."
+    },
+    {
+      "id": "command:generated-image-prompt.openReview",
+      "passed": true,
+      "detail": "Command Palette contribution exists."
+    },
+    {
+      "id": "activation:generated-image-prompt.openReview",
+      "passed": true,
+      "detail": "Command activation event exists."
+    },
+    {
+      "id": "registration:generated-image-prompt.openReview",
+      "passed": true,
+      "detail": "Command is registered or invoked in extension source."
+    },
+    {
+      "id": "command:generated-image-prompt.exportSession",
+      "passed": true,
+      "detail": "Command Palette contribution exists."
+    },
+    {
+      "id": "activation:generated-image-prompt.exportSession",
+      "passed": true,
+      "detail": "Command activation event exists."
+    },
+    {
+      "id": "registration:generated-image-prompt.exportSession",
+      "passed": true,
+      "detail": "Command is registered or invoked in extension source."
+    },
+    {
+      "id": "tree-view:container",
+      "passed": true,
+      "detail": "Activity Bar container exists."
+    },
+    {
+      "id": "tree-view:view",
+      "passed": true,
+      "detail": "Workflow Tree View exists."
+    },
+    {
+      "id": "tree-view:activation",
+      "passed": true,
+      "detail": "Tree View activation event exists."
+    },
+    {
+      "id": "tree-view:provider",
+      "passed": true,
+      "detail": "TreeDataProvider is registered."
+    },
+    {
+      "id": "webview:create",
+      "passed": true,
+      "detail": "Webview panel is created."
+    },
+    {
+      "id": "webview:csp",
+      "passed": true,
+      "detail": "Webview has CSP."
+    },
+    {
+      "id": "webview:message",
+      "passed": true,
+      "detail": "Webview receives messages."
+    },
+    {
+      "id": "workspace-trust:manifest",
+      "passed": true,
+      "detail": "Manifest declares limited Workspace Trust."
+    },
+    {
+      "id": "workspace-trust:runtime",
+      "passed": true,
+      "detail": "Runtime checks workspace.isTrusted."
+    },
+    {
+      "id": "workspace-trust:event",
+      "passed": true,
+      "detail": "Runtime listens for trust grant."
+    }
+  ]
+}

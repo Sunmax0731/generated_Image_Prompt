@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "evaluatedAt": "2026-05-31",
+  "product": "generated_Image_Prompt",
+  "domain": "VSCodeExtension",
+  "grades": {
+    "Quality": "A-",
+    "Cost": "A+",
+    "Delivery": "A-",
+    "Satisfaction": "A-"
+  },
+  "evidence": {
+    "automatedValidation": "npm test",
+    "platformRuntimeGate": "dist/runtime-gate.json",
+    "manualTestPlan": "docs/manual-test.md",
+    "installationGuide": "docs/installation-guide.md",
+    "userGuide": "docs/user-guide.md",
+    "releaseChecklist": "docs/release-checklist.md",
+    "docsZip": "dist/generated_Image_Prompt-docs.zip"
+  },
+  "knownLimits": [
+    "Image2.0 direct generation is not implemented in closed alpha.",
+    "Reference image visual analysis is not automated.",
+    "Extension Development Host manual run remains a prerelease task."
+  ]
+}
+

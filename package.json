@@ -1,0 +1,173 @@
+{
+  "name": "generated-image-prompt",
+  "displayName": "Generated Image Prompt",
+  "version": "0.1.0",
+  "publisher": "sunmax0731",
+  "private": false,
+  "description": "Tripo3D向け4面キャラクター画像をImage2.0で作るためのプロンプト作成・レビュー支援VS Code拡張。",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sunmax0731/generated_Image_Prompt.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Sunmax0731/generated_Image_Prompt/issues"
+  },
+  "homepage": "https://github.com/Sunmax0731/generated_Image_Prompt#readme",
+  "main": "./extension.js",
+  "engines": {
+    "vscode": "^1.92.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:generated-image-prompt.openStudio",
+    "onCommand:generated-image-prompt.importReferenceImages",
+    "onCommand:generated-image-prompt.generatePromptPack",
+    "onCommand:generated-image-prompt.copyPromptPack",
+    "onCommand:generated-image-prompt.importGeneratedViews",
+    "onCommand:generated-image-prompt.openReview",
+    "onCommand:generated-image-prompt.exportSession",
+    "onView:generatedImagePromptWorkflow"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Restricted Modeではプロンプト閲覧とコピーを許可し、参照画像の登録やセッション保存などワークスペース書き込みはWorkspace Trust後に実行します。"
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "generated-image-prompt.openStudio",
+        "title": "Generated Image Prompt: Prompt Studioを開く",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "generated-image-prompt.importReferenceImages",
+        "title": "Generated Image Prompt: 参照画像を読み込む",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "generated-image-prompt.generatePromptPack",
+        "title": "Generated Image Prompt: 4面プロンプトを生成",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "generated-image-prompt.copyPromptPack",
+        "title": "Generated Image Prompt: プロンプトをコピー",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "generated-image-prompt.importGeneratedViews",
+        "title": "Generated Image Prompt: 生成済み4面画像を読み込む",
+        "icon": "$(diff-added)"
+      },
+      {
+        "command": "generated-image-prompt.openReview",
+        "title": "Generated Image Prompt: レビューを開く",
+        "icon": "$(checklist)"
+      },
+      {
+        "command": "generated-image-prompt.exportSession",
+        "title": "Generated Image Prompt: セッションを書き出す",
+        "icon": "$(save)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "generated-image-prompt",
+          "title": "Tripo Prompt",
+          "icon": "resources/tripo-prompt.svg"
+        }
+      ]
+    },
+    "views": {
+      "generated-image-prompt": [
+        {
+          "id": "generatedImagePromptWorkflow",
+          "name": "Workflow"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "generated-image-prompt.openStudio",
+          "when": "view == generatedImagePromptWorkflow",
+          "group": "navigation@1"
+        },
+        {
+          "command": "generated-image-prompt.importReferenceImages",
+          "when": "view == generatedImagePromptWorkflow && isWorkspaceTrusted",
+          "group": "navigation@2"
+        },
+        {
+          "command": "generated-image-prompt.generatePromptPack",
+          "when": "view == generatedImagePromptWorkflow && isWorkspaceTrusted",
+          "group": "navigation@3"
+        },
+        {
+          "command": "generated-image-prompt.openReview",
+          "when": "view == generatedImagePromptWorkflow",
+          "group": "navigation@4"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "generatedImagePromptWorkflow",
+        "contents": "Tripo3D向けの前面・背面・左面・右面プロンプトを作成します。\n[Prompt Studioを開く](command:generated-image-prompt.openStudio) / [参照画像を読み込む](command:generated-image-prompt.importReferenceImages)"
+      }
+    ],
+    "configuration": {
+      "title": "Generated Image Prompt",
+      "properties": {
+        "generatedImagePrompt.defaultPose": {
+          "type": "string",
+          "enum": [
+            "neutral-a-pose",
+            "neutral-t-pose",
+            "relaxed-standing"
+          ],
+          "default": "neutral-a-pose",
+          "description": "4面画像の既定ポーズ。Tripo3D向けに姿勢差を抑えるためneutral-a-poseを既定にします。"
+        },
+        "generatedImagePrompt.backgroundPolicy": {
+          "type": "string",
+          "enum": [
+            "plain-white",
+            "transparent-if-supported",
+            "flat-light-gray"
+          ],
+          "default": "plain-white",
+          "description": "生成画像から背景要素を排除する既定方針。"
+        },
+        "generatedImagePrompt.targetModel": {
+          "type": "string",
+          "default": "gpt-5.5",
+          "description": "プロンプト作成時に想定するOpenAIモデルプロファイル。"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.cjs && node --check extension.js && node tools/mojibake-check.cjs && node tools/platform-runtime-gate.cjs && node tools/qcds-evaluate.cjs && powershell -NoProfile -ExecutionPolicy Bypass -File tools/package-docs.ps1 && node tools/closed-alpha-guard.cjs",
+    "validate": "npm test",
+    "platform:gate": "node tools/platform-runtime-gate.cjs",
+    "qcds": "node tools/qcds-evaluate.cjs",
+    "docs:zip": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/package-docs.ps1",
+    "closed-alpha:guard": "node tools/closed-alpha-guard.cjs"
+  },
+  "devDependencies": {},
+  "license": "MIT",
+  "keywords": [
+    "vscodeextension",
+    "tripo3d",
+    "image-generation",
+    "prompt",
+    "qcds"
+  ]
+}
+
