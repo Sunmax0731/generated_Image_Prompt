@@ -9,6 +9,11 @@ const requiredFiles = [
   "dist/runtime-gate.json",
   "dist/qcds-result.json",
   "dist/generated_Image_Prompt-docs.zip",
+  "Issues/README.md",
+  "Issues/0004-image2-0-vs-code-codex.md",
+  "Issues/001-openai-api-direct-generation.md",
+  "Issues/002-reference-image-vision-extraction.md",
+  "Issues/003-vsix-marketplace-github-release.md",
   "docs/manual-test.md",
   "docs/release-checklist.md",
   "docs/releases/v0.1.0-alpha.0.md"
@@ -42,4 +47,3 @@ if (failures.length) {
 }
 
 console.log("closed-alpha-guard: PASS");
-

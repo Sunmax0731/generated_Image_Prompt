@@ -33,9 +33,17 @@ Tripo3D の4画像入力に合わせて、キャラクターの前面、背面�
 
 ## 範囲外
 
-- Image2.0 や OpenAI API への直接送信。
-- 参照画像の自動画像認識。
-- Marketplace 公開、VSIX 署名、GitHub Release 作成。
+- Image2.0 や OpenAI API への直接送信。後続候補は [Issue-001](../Issues/001-openai-api-direct-generation.md) で blocked として管理する。
+- 参照画像の自動画像認識。後続候補は [Issue-002](../Issues/002-reference-image-vision-extraction.md) で blocked として管理する。
+- Marketplace 公開、VSIX 署名、GitHub Release 作成。後続候補は [Issue-003](../Issues/003-vsix-marketplace-github-release.md) で blocked として管理する。
+
+## 後続ゲート
+
+closed alpha の完了条件は prompt pack 作成、コピー、保存、レビュー支援に限定する。外部 API 送信、画像認識、公開作業は `TODO.md` と `Issues/` の blocked follow-up を更新してから prerelease 対象に昇格する。
+
+## Image2.0 実行前提
+
+Image2.0 の実行は拡張内部では行わない。拡張は VS Code Codex 環境または Image2.0 側へ渡す prompt pack を作り、ユーザーが外部側で生成した4画像を読み戻す。したがって closed alpha の拡張要件には OpenAI APIキー設定、API課金確認、API client 実装を含めない。
 
 ## 完了条件
 
@@ -43,4 +51,3 @@ Tripo3D の4画像入力に合わせて、キャラクターの前面、背面�
 - activation、command、Tree View、webview、Workspace Trust の runtime gate が通る。
 - QCDS と manual test 手順が文書化される。
 - docs ZIP が作成される。
-

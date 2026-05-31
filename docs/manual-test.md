@@ -35,5 +35,6 @@
 ## 未実施項目
 
 - 実際の Image2.0 画像生成品質は手動評価対象であり、自動テストでは代替しない。
-- Marketplace 公開、VSIX 署名、GitHub Release 作成はこの closed alpha では未実施。
-
+- Image2.0 / Responses API 直接呼び出しは [Issue-001](../Issues/001-openai-api-direct-generation.md) で blocked とする。
+- 参照画像の自動要素抽出は [Issue-002](../Issues/002-reference-image-vision-extraction.md) で blocked とする。
+- Marketplace 公開、VSIX 署名、GitHub Release 作成は [Issue-003](../Issues/003-vsix-marketplace-github-release.md) で blocked とする。

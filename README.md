@@ -11,7 +11,7 @@
 
 ## MVP の範囲
 
-この closed alpha では、OpenAI API や ChatGPT へ直接画像生成リクエストは送りません。拡張は prompt pack を作成してクリップボードまたは `.tripo-image-prompt` に保存し、ユーザーが Image2.0 側で生成した4画像を VS Code に読み戻してレビューします。
+この closed alpha では、OpenAI API や ChatGPT へ直接画像生成リクエストは送りません。拡張は prompt pack を作成してクリップボードまたは `.tripo-image-prompt` に保存します。Image2.0 の実行はユーザーの VS Code Codex 環境または Image2.0 側への handoff とし、生成した4画像を VS Code に読み戻してレビューします。
 
 ## 主なコマンド
 
@@ -52,4 +52,3 @@ npm test
 - VS Code Tree View API: https://code.visualstudio.com/api/extension-guides/tree-view
 - VS Code Webview API: https://code.visualstudio.com/api/extension-guides/webview
 - VS Code Workspace Trust: https://code.visualstudio.com/api/extension-guides/workspace-trust
-

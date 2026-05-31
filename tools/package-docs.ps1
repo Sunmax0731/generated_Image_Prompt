@@ -16,6 +16,7 @@ $items = @(
   'AGENTS.md',
   'SKILL.md',
   'TODO.md',
+  'Issues',
   'package.json',
   'docs'
 )
@@ -38,4 +39,3 @@ if (Test-Path $zipPath) {
 }
 Compress-Archive -Path (Join-Path $stagingPath '*') -DestinationPath $zipPath -Force
 Write-Host "package-docs: PASS $zipPath"
-

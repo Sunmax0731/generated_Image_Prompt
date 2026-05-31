@@ -57,6 +57,14 @@ Webview で次を表示する。
 6. Tripo3D 向けの4面整合ルール。
 7. 視点ごとの方向指定。
 
+## Image2.0 handoff
+
+1. 拡張は前面、背面、左面、右面の prompt pack を生成する。
+2. ユーザーは prompt pack をコピーし、VS Code Codex 環境または Image2.0 側で画像生成を実行する。
+3. 拡張は OpenAI API へ prompt、参照画像、生成リクエストを直接送信しない。
+4. 拡張は APIキー入力、API課金確認、OpenAI API client 設定を持たない。
+5. ユーザーは生成済み4画像をファイルとして保存し、拡張へ読み戻す。
+
 ## レビュー
 
 レビューは自動採点ではなく、次の観点を確認するチェックリストを出す。
@@ -79,3 +87,6 @@ Restricted Mode では次の操作を制限する。
 
 Prompt Studio の閲覧、既存 prompt pack のコピーは許可する。
 
+## 後続仕様ゲート
+
+直接 API 呼び出しを追加する場合は、[Issue-001](../Issues/001-openai-api-direct-generation.md) の APIキー保管、課金確認、送信画像同意、ログ抑制、retry 制御を仕様化してから実装する。参照画像の自動要素抽出を追加する場合は、[Issue-002](../Issues/002-reference-image-vision-extraction.md) のモデル選定、評価データ、編集可能な抽出結果を仕様化してから実装する。

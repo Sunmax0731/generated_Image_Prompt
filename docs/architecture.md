@@ -25,10 +25,14 @@
 
 OpenAI の最新モデルと prompt guidance の考え方に合わせ、prompt pack は outcome-first で始める。細かい手順固定よりも、成功条件、制約、参照画像の扱い、禁止事項、停止条件を明示する。
 
+## Image2.0 実行境界
+
+closed alpha の extension runtime は OpenAI SDK、Responses API client、fetch による外部生成呼び出し、APIキー設定を持たない。Image2.0 は VS Code Codex 環境または外部 Image2.0 側への prompt handoff として扱い、拡張は生成済み画像の読み戻しとレビューに責務を限定する。
+
 ## リスクと対策
 
-- 参照画像の自動解析は未実装: ユーザー指示と選択項目で補う。
-- Image2.0 直接生成は未実装: prompt handoff と生成済み画像レビューに絞る。
+- 参照画像の自動解析は未実装: ユーザー指示と選択項目で補う。後続は [Issue-002](../Issues/002-reference-image-vision-extraction.md) で blocked として管理する。
+- Image2.0 直接生成は未実装: prompt handoff と生成済み画像レビューに絞る。後続は [Issue-001](../Issues/001-openai-api-direct-generation.md) で blocked として管理する。
 - 画像ファイルの永続参照切れ: セッションにはパスを保存し、レビュー時に存在チェックを表示する。
 - Restricted Mode の誤書き込み: 書き込みコマンドの前に Workspace Trust を確認する。
-
+- 公開作業は未実施: closed alpha 手動確認後に [Issue-003](../Issues/003-vsix-marketplace-github-release.md) で VSIX、Marketplace、GitHub Release の gate を閉じる。

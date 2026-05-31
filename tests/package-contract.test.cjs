@@ -51,6 +51,11 @@ test("repository docs are present", () => {
     "AGENTS.md",
     "SKILL.md",
     "TODO.md",
+    "Issues/README.md",
+    "Issues/0004-image2-0-vs-code-codex.md",
+    "Issues/001-openai-api-direct-generation.md",
+    "Issues/002-reference-image-vision-extraction.md",
+    "Issues/003-vsix-marketplace-github-release.md",
     "docs/requirements.md",
     "docs/specification.md",
     "docs/architecture.md",
@@ -60,3 +65,32 @@ test("repository docs are present", () => {
   }
 });
 
+test("open TODO follow-ups are linked to blocked local issues", () => {
+  const todo = fs.readFileSync(path.join(root, "TODO.md"), "utf8");
+  const issueFiles = [
+    "Issues/001-openai-api-direct-generation.md",
+    "Issues/002-reference-image-vision-extraction.md",
+    "Issues/003-vsix-marketplace-github-release.md"
+  ];
+
+  for (const relativePath of issueFiles) {
+    const issue = fs.readFileSync(path.join(root, relativePath), "utf8");
+    assert.match(todo, new RegExp(relativePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+    assert.match(issue, /Status: blocked/);
+    assert.match(issue, /## Blocked Reason/);
+    assert.match(issue, /## Next Action/);
+    assert.match(issue, /## Acceptance Criteria/);
+  }
+});
+
+test("Image2.0 Codex handoff issue is resolved without direct API requirements", () => {
+  const todo = fs.readFileSync(path.join(root, "TODO.md"), "utf8");
+  const issue = fs.readFileSync(path.join(root, "Issues/0004-image2-0-vs-code-codex.md"), "utf8");
+  const configKeys = Object.keys(pkg.contributes.configuration.properties || {}).join("\n");
+
+  assert.match(todo, /\[x\].*Issues\/0004-image2-0-vs-code-codex\.md/);
+  assert.match(issue, /Status: done/);
+  assert.match(issue, /OpenAI API の直接呼び出し、APIキー入力、API課金確認を実装しない/);
+  assert.doesNotMatch(configKeys, /apiKey|openaiApiKey|secret/i);
+  assert.doesNotMatch(extensionSource, /require\(["']openai["']\)|from ["']openai["']|apiKey|responses\.create|images\.generate|fetch\(/i);
+});

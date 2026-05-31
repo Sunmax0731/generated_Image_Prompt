@@ -16,12 +16,13 @@
     "installationGuide": "docs/installation-guide.md",
     "userGuide": "docs/user-guide.md",
     "releaseChecklist": "docs/release-checklist.md",
+    "issueBacklog": "Issues/README.md",
+    "codexImage2Handoff": "Issues/0004-image2-0-vs-code-codex.md",
     "docsZip": "dist/generated_Image_Prompt-docs.zip"
   },
   "knownLimits": [
-    "Image2.0 direct generation is not implemented in closed alpha.",
-    "Reference image visual analysis is not automated.",
-    "Extension Development Host manual run remains a prerelease task."
+    "Image2.0 direct generation is not implemented in closed alpha; tracked by Issues/001-openai-api-direct-generation.md.",
+    "Reference image visual analysis is not automated; tracked by Issues/002-reference-image-vision-extraction.md.",
+    "Extension Development Host manual run, VSIX signing, Marketplace publishing, and GitHub Release remain prerelease tasks tracked by Issues/003-vsix-marketplace-github-release.md."
   ]
 }
-

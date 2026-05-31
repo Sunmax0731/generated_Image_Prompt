@@ -12,6 +12,11 @@ const requiredDocs = [
   "AGENTS.md",
   "SKILL.md",
   "TODO.md",
+  "Issues/README.md",
+  "Issues/0004-image2-0-vs-code-codex.md",
+  "Issues/001-openai-api-direct-generation.md",
+  "Issues/002-reference-image-vision-extraction.md",
+  "Issues/003-vsix-marketplace-github-release.md",
   "docs/requirements.md",
   "docs/specification.md",
   "docs/architecture.md",
@@ -70,4 +75,3 @@ const result = {
 fs.mkdirSync(dist, { recursive: true });
 fs.writeFileSync(path.join(dist, "qcds-result.json"), `${JSON.stringify(result, null, 2)}\n`, "utf8");
 console.log("qcds-evaluate: PASS");
-
